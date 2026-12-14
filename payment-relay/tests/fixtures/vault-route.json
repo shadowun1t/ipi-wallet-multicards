@@ -1,0 +1,288 @@
+{
+  "vault": "ipi1mzdhwvvh22wrt07w59wxyd58822qavwkx5lcej7aqfkpqqlhaqfshe09l0",
+  "controller": "ipi1c9rjzdd3f3mu30he3eelwqsgxf06ph83u67kdzhfkvdfe63ftlnsmmq5fl",
+  "recipient": "ipi1vewsdxxmeraett7ztsaym88jsrv85kzm0xvjg09xqz8aqvjcja0smh52lq",
+  "payment_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "amount": "42000",
+  "slots": [
+    3,
+    1,
+    0,
+    4,
+    2
+  ],
+  "route": [
+    "ipi1aakfpghcanxtc45gpqlx8j3rq0zcpyf49qmhm9mdjrfx036h4z5swkvyd0",
+    "ipi1nc5tatafv6eyq7llkr2gv50ff9e22mnf70qgjlv737ktmt4eswrq5df8fy",
+    "ipi1wug8sewp6cedgkmrmvhl3lf3tulagm9hnvy8p0rppz9yjw0g4wtqqf76ag",
+    "ipi1hulx7cgvpfcvg83wk5h96sedqgn72n026w6nl47uht554xhvj9nsysps9q",
+    "ipi1xr3rq8yvd7qplsw5yx90ftsr2zdhg4e9z60h5duusgxpv72hud3sc2xm8x"
+  ],
+  "events": [
+    {
+      "type": "wasm-ipi_payment_relay",
+      "attributes": [
+        {
+          "key": "_contract_address",
+          "value": "ipi1aakfpghcanxtc45gpqlx8j3rq0zcpyf49qmhm9mdjrfx036h4z5swkvyd0"
+        },
+        {
+          "key": "action",
+          "value": "relay_forward"
+        },
+        {
+          "key": "payment_id",
+          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "key": "vault",
+          "value": "ipi1mzdhwvvh22wrt07w59wxyd58822qavwkx5lcej7aqfkpqqlhaqfshe09l0"
+        },
+        {
+          "key": "controller",
+          "value": "ipi1c9rjzdd3f3mu30he3eelwqsgxf06ph83u67kdzhfkvdfe63ftlnsmmq5fl"
+        },
+        {
+          "key": "relay",
+          "value": "ipi1aakfpghcanxtc45gpqlx8j3rq0zcpyf49qmhm9mdjrfx036h4z5swkvyd0"
+        },
+        {
+          "key": "slot",
+          "value": "3"
+        },
+        {
+          "key": "next",
+          "value": "ipi1nc5tatafv6eyq7llkr2gv50ff9e22mnf70qgjlv737ktmt4eswrq5df8fy"
+        },
+        {
+          "key": "recipient",
+          "value": "ipi1vewsdxxmeraett7ztsaym88jsrv85kzm0xvjg09xqz8aqvjcja0smh52lq"
+        },
+        {
+          "key": "amount",
+          "value": "42000"
+        },
+        {
+          "key": "denom",
+          "value": "aipi"
+        },
+        {
+          "key": "remaining_hops",
+          "value": "4"
+        }
+      ]
+    },
+    {
+      "type": "wasm-ipi_payment_relay",
+      "attributes": [
+        {
+          "key": "_contract_address",
+          "value": "ipi1nc5tatafv6eyq7llkr2gv50ff9e22mnf70qgjlv737ktmt4eswrq5df8fy"
+        },
+        {
+          "key": "action",
+          "value": "relay_forward"
+        },
+        {
+          "key": "payment_id",
+          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "key": "vault",
+          "value": "ipi1mzdhwvvh22wrt07w59wxyd58822qavwkx5lcej7aqfkpqqlhaqfshe09l0"
+        },
+        {
+          "key": "controller",
+          "value": "ipi1c9rjzdd3f3mu30he3eelwqsgxf06ph83u67kdzhfkvdfe63ftlnsmmq5fl"
+        },
+        {
+          "key": "relay",
+          "value": "ipi1nc5tatafv6eyq7llkr2gv50ff9e22mnf70qgjlv737ktmt4eswrq5df8fy"
+        },
+        {
+          "key": "slot",
+          "value": "1"
+        },
+        {
+          "key": "next",
+          "value": "ipi1wug8sewp6cedgkmrmvhl3lf3tulagm9hnvy8p0rppz9yjw0g4wtqqf76ag"
+        },
+        {
+          "key": "recipient",
+          "value": "ipi1vewsdxxmeraett7ztsaym88jsrv85kzm0xvjg09xqz8aqvjcja0smh52lq"
+        },
+        {
+          "key": "amount",
+          "value": "42000"
+        },
+        {
+          "key": "denom",
+          "value": "aipi"
+        },
+        {
+          "key": "remaining_hops",
+          "value": "3"
+        }
+      ]
+    },
+    {
+      "type": "wasm-ipi_payment_relay",
+      "attributes": [
+        {
+          "key": "_contract_address",
+          "value": "ipi1wug8sewp6cedgkmrmvhl3lf3tulagm9hnvy8p0rppz9yjw0g4wtqqf76ag"
+        },
+        {
+          "key": "action",
+          "value": "relay_forward"
+        },
+        {
+          "key": "payment_id",
+          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "key": "vault",
+          "value": "ipi1mzdhwvvh22wrt07w59wxyd58822qavwkx5lcej7aqfkpqqlhaqfshe09l0"
+        },
+        {
+          "key": "controller",
+          "value": "ipi1c9rjzdd3f3mu30he3eelwqsgxf06ph83u67kdzhfkvdfe63ftlnsmmq5fl"
+        },
+        {
+          "key": "relay",
+          "value": "ipi1wug8sewp6cedgkmrmvhl3lf3tulagm9hnvy8p0rppz9yjw0g4wtqqf76ag"
+        },
+        {
+          "key": "slot",
+          "value": "0"
+        },
+        {
+          "key": "next",
+          "value": "ipi1hulx7cgvpfcvg83wk5h96sedqgn72n026w6nl47uht554xhvj9nsysps9q"
+        },
+        {
+          "key": "recipient",
+          "value": "ipi1vewsdxxmeraett7ztsaym88jsrv85kzm0xvjg09xqz8aqvjcja0smh52lq"
+        },
+        {
+          "key": "amount",
+          "value": "42000"
+        },
+        {
+          "key": "denom",
+          "value": "aipi"
+        },
+        {
+          "key": "remaining_hops",
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "type": "wasm-ipi_payment_relay",
+      "attributes": [
+        {
+          "key": "_contract_address",
+          "value": "ipi1hulx7cgvpfcvg83wk5h96sedqgn72n026w6nl47uht554xhvj9nsysps9q"
+        },
+        {
+          "key": "action",
+          "value": "relay_forward"
+        },
+        {
+          "key": "payment_id",
+          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "key": "vault",
+          "value": "ipi1mzdhwvvh22wrt07w59wxyd58822qavwkx5lcej7aqfkpqqlhaqfshe09l0"
+        },
+        {
+          "key": "controller",
+          "value": "ipi1c9rjzdd3f3mu30he3eelwqsgxf06ph83u67kdzhfkvdfe63ftlnsmmq5fl"
+        },
+        {
+          "key": "relay",
+          "value": "ipi1hulx7cgvpfcvg83wk5h96sedqgn72n026w6nl47uht554xhvj9nsysps9q"
+        },
+        {
+          "key": "slot",
+          "value": "4"
+        },
+        {
+          "key": "next",
+          "value": "ipi1xr3rq8yvd7qplsw5yx90ftsr2zdhg4e9z60h5duusgxpv72hud3sc2xm8x"
+        },
+        {
+          "key": "recipient",
+          "value": "ipi1vewsdxxmeraett7ztsaym88jsrv85kzm0xvjg09xqz8aqvjcja0smh52lq"
+        },
+        {
+          "key": "amount",
+          "value": "42000"
+        },
+        {
+          "key": "denom",
+          "value": "aipi"
+        },
+        {
+          "key": "remaining_hops",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "type": "wasm-ipi_payment_relay",
+      "attributes": [
+        {
+          "key": "_contract_address",
+          "value": "ipi1xr3rq8yvd7qplsw5yx90ftsr2zdhg4e9z60h5duusgxpv72hud3sc2xm8x"
+        },
+        {
+          "key": "action",
+          "value": "relay_deliver"
+        },
+        {
+          "key": "payment_id",
+          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "key": "vault",
+          "value": "ipi1mzdhwvvh22wrt07w59wxyd58822qavwkx5lcej7aqfkpqqlhaqfshe09l0"
+        },
+        {
+          "key": "controller",
+          "value": "ipi1c9rjzdd3f3mu30he3eelwqsgxf06ph83u67kdzhfkvdfe63ftlnsmmq5fl"
+        },
+        {
+          "key": "relay",
+          "value": "ipi1xr3rq8yvd7qplsw5yx90ftsr2zdhg4e9z60h5duusgxpv72hud3sc2xm8x"
+        },
+        {
+          "key": "slot",
+          "value": "2"
+        },
+        {
+          "key": "next",
+          "value": "ipi1vewsdxxmeraett7ztsaym88jsrv85kzm0xvjg09xqz8aqvjcja0smh52lq"
+        },
+        {
+          "key": "recipient",
+          "value": "ipi1vewsdxxmeraett7ztsaym88jsrv85kzm0xvjg09xqz8aqvjcja0smh52lq"
+        },
+        {
+          "key": "amount",
+          "value": "42000"
+        },
+        {
+          "key": "denom",
+          "value": "aipi"
+        },
+        {
+          "key": "remaining_hops",
+          "value": "0"
+        }
+      ]
+    }
+  ]
+}

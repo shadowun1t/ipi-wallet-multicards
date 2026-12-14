@@ -85,6 +85,16 @@ CI also builds both `wasm32-unknown-unknown` targets, reproduces the optimized
 artifacts with `cosmwasm/optimizer:0.16.1`, and compares their bytes with the
 files in `contracts/`.
 
+The [vault route test](payment-relay/tests/vault_route.rs) runs both native
+contracts together. It invites and accepts a second controller, exercises
+rollback on a short route, pays through five slots in shuffled order and
+checks rejection after removal. It compares all five events with the
+[synthetic receipt](payment-relay/tests/fixtures/vault-route.json).
+Independent clients can replay this fixture without running a node.
+The simulation accepts feegrant messages without charging fees. Run
+`cargo test --locked --test vault_route -- --nocapture` to print the
+generated receipt for review when the contract or test framework changes.
+
 ## IPI Card Vault — shared wallet for multiple cards
 
 Card Vault is a contract that holds funds and serves as the wallet's shared

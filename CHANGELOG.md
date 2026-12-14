@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a combined native Card Vault and Payment Relay test and a repeatable
+  five-event fixture for offline client checks.
 - Split Card Vault and Payment Relay into two peer contract directories in a
   shared Cargo workspace.
 - Restored the complete Card Vault and Payment Relay sources, locked dependency
