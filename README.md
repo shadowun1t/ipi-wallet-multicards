@@ -6,292 +6,201 @@
 
 <h1 align="center">IPI Wallet Multicards</h1>
 
-<p align="center">
-  <strong>Multiple cards. One vault. Five relays.</strong><br>
-  Deployment-ready CosmWasm contracts for the shared IPI Wallet.
-</p>
+**Card Vault** gives several physical IPI cards control of one on-chain
+balance. **Payment Relay** forwards a payment through five contracts so the
+recipient sees the last relay as the sender of the final bank transfer.
 
----
+> **Unaudited testnet software.** Use only test funds. Any active card can
+> spend the entire vault balance. Anyone can trace the complete payment route,
+> including the vault, controller, recipient, amount and payment ID.
 
-`ipi-wallet-multicards` is a repository of CosmWasm contracts used by IPI
-Wallet to operate a single wallet through multiple physical cards and to
-forward payments through a layer of five relays.
+This Rust workspace contains the two CosmWasm contracts, tests, optimized Wasm
+files and deployment records. The contracts run on-chain. The separate
+`ipi-wallet` desktop app prepares transactions signed with the card. Card
+firmware and issuance are maintained separately.
 
-The repository contains the source code of both contracts, locked dependency
-versions, tests, deployment records, and ready-to-use optimized Wasm artifacts
-with checksums. It does not contain the desktop application, card firmware, or
-the card issuance process. It is not a server-side service either: an operator
-stores an artifact on a selected chain, after which the contract runs directly
-on that chain. The `ipi-wallet` application uses a verified, network-specific
-`code_id`.
+## What is available on IPI Testnet?
 
-> **Security status:** this is unaudited laboratory software. It should not be
-> used to protect funds of significant value.
+| Contract | Record for `ipi-testnet-1` | Wallet configuration |
+| --- | --- | --- |
+| Card Vault | [Verified deployment](deployments/ipi-testnet-1.json) with `Everybody` instantiate permission and an admin-free test instance | `IPI_CARD_VAULT_CODE_ID=2` |
+| Payment Relay | [Deployment template](deployments/ipi-testnet-1-payment-relay.template.json) with no confirmed store transaction or code ID | Leave `IPI_PAYMENT_RELAY_CODE_ID` unset until the full route is verified |
 
-## Repository contents
+The vault record includes the store transaction, code checksum, test address,
+initial member and fee grant. Code IDs and addresses are chain-specific.
+Deploying on another network, including Mainnet, requires storing and
+verifying both artifacts again.
 
-| Component | File | Size | SHA-256 |
-| --- | --- | ---: | --- |
-| IPI Card Vault | `contracts/multicarding/ipi_card_vault.wasm` | 228947 B | `fcb5a4653163ca4e3613390bb93c009da1fc49541db21bb11fdea5f64bfec454` |
-| IPI Payment Relay | `contracts/anonymization/ipi_payment_relay.wasm` | 236954 B | `3ce3c4124544daf100f483110be4c5c9093d4f035fe14259bd2e3ceaef761553` |
+## IPI Card Vault — shared wallet for multiple cards
 
-Key directories:
+Use the **vault address** to receive shared funds. Each card keeps its own
+private key and signs as a separate controller address. The contract stores
+addresses and checks membership.
 
-```text
-card-vault/
-├── Cargo.toml
-└── src/                     # IPI Card Vault source code
-payment-relay/
-├── Cargo.toml
-├── src/                     # IPI Payment Relay source code
-└── tests/                   # full-route integration tests
-Cargo.toml                   # shared workspace for both contracts
-Cargo.lock                   # shared dependency lockfile
-contracts/
-├── multicarding/
-│   ├── ipi_card_vault.wasm
-│   └── checksums.txt
-└── anonymization/
-    ├── ipi_payment_relay.wasm
-    └── checksums.txt
-deployments/                 # recorded and template deployment data
+**One signature is enough.** The creator and every other member have equal
+powers. Whoever has an active card and its credentials can transfer the full
+balance, add a controller or remove another member. Review the address before
+inviting a card. Pending invitations belong to the vault and survive removal
+of the inviter.
+
+### Create and manage a vault
+
+Instantiate with `{}` and no administrator. The sender becomes the first
+member. Optional initial funds must be in `aipi`. Keep enough in the vault for
+invitations and fees. Attach **no funds** to any vault execute message.
+
+Each row below is one [execute message](card-vault/src/msg.rs). Replace the
+abbreviated addresses in all examples with valid addresses for the network.
+
+| Message | Who signs and what happens |
+| --- | --- |
+| `{"invite_card":{"address":"ipi1..."}}` | A member invites an address with no membership or pending invitation. The vault sends it `1 aipi` and grants a fee allowance. |
+| `{"accept_invitation":{}}` | The invited address accepts for itself and gains full membership. |
+| `{"cancel_invitation":{"address":"ipi1..."}}` | Any member can cancel a pending invitation and revoke its grant. |
+| `{"remove_card":{"address":"ipi1..."}}` | Any member can remove a member, including itself, and revoke its grant. At least one member must remain. |
+| `{"transfer":{"recipient":"ipi1...","amount":"123"}}` | A member pays the recipient directly from the vault. Encode the positive integer amount in `aipi` as a decimal string. |
+
+The [fee grants](card-vault/src/feegrant.rs) allow only
+`/cosmwasm.wasm.v1.MsgExecuteContract`. This limits the message type while
+leaving the target contract and action unrestricted. The invitation allowance
+is capped at `2400000000000000 aipi`. Acceptance replaces it with a member
+allowance without a spending cap. Cancellation leaves the initial `1 aipi`
+with the invitee.
+
+### Check membership
+
+| Smart query | Response |
+| --- | --- |
+| `{"config":{}}` | `denom` and `member_count` |
+| `{"member":{"address":"ipi1..."}}` | `member` containing the address or `null` |
+| `{"invitation":{"address":"ipi1..."}}` | `invitation` containing the address or `null` |
+| `{"members":{"start_after":null,"limit":30}}` | `members` in ascending address order |
+| `{"invitations":{"start_after":null,"limit":30}}` | `invitations` in ascending address order |
+
+For the next page, set `start_after` to the last address returned. The cursor
+is exclusive. Both lists default to 30 entries and allow up to 100 per page.
+
+## IPI Payment Relay — five-hop payment forwarding
+
+**The route is public.** Forwarding changes the immediate sender shown to
+the recipient. It provides no cryptographic anonymity or mixing. The five
+events link the full route to a payment ID.
+
+### Set up five instances
+
+An active controller instantiates the same verified relay code five times
+without funds or an administrator. Supply the vault address and use each
+slot from `0` to `4` once.
+
+```json
+{"vault":"ipi1...","slot":0}
 ```
 
-Verify file integrity before every deployment:
+Check every instance with `{"config":{}}`. Verify the expected `vault`,
+the distinct `slot`, `denom` of `aipi` and `relay_count` of `5`. Independently
+check each instance's code ID and absence of an administrator on-chain.
+
+### Forward a payment
+
+The wallet submits two execute messages in **one transaction**.
+
+1. An active controller calls the vault's `transfer` with its own address as
+   recipient and the exact payment amount.
+2. That controller calls `forward` on the first relay, attaching the entire
+   amount as one positive `aipi` coin. The `route` lists the other four relays
+   in forwarding order. The wallet can shuffle the five slots.
+
+```json
+{
+  "forward": {
+    "controller": "ipi1controller...",
+    "route": ["ipi1relay1...", "ipi1relay2...", "ipi1relay3...", "ipi1relay4..."],
+    "recipient": "ipi1recipient...",
+    "payment_id": "0000000000000000000000000000000000000000000000000000000000000000"
+  }
+}
+```
+
+Use a 64-character lowercase hexadecimal `payment_id`. The [relay
+contract](payment-relay/src/contract.rs) checks controller membership and
+rejects duplicate addresses or slots. Each subsequent sender must be a relay
+with matching code ID and vault, and no administrator. Each hop forwards the
+full coin. The fifth relay sends it to the recipient. A failed hop rolls back
+the transfers in the transaction.
+
+> **Never send a regular bank transfer to a relay.** A relay forwards only
+> funds attached to `forward`. It has no recovery function. A direct deposit
+> can remain there permanently.
+
+## Build and test locally
+
+Use Rust `1.85.0` as pinned in [rust-toolchain.toml](rust-toolchain.toml).
+From the repository root, install the toolchain and run the workspace checks.
+
+```sh
+rustup toolchain install 1.85.0 --profile minimal --target wasm32-unknown-unknown --component rustfmt,clippy
+cargo fmt --all -- --check
+cargo clippy --workspace --locked --all-targets -- -D warnings
+cargo test --workspace --locked
+cargo build --workspace --locked --release --target wasm32-unknown-unknown
+```
+
+To focus on one contract or print the simulated payment receipt, run the
+corresponding command.
+
+```sh
+cargo test --locked -p ipi-card-vault
+cargo test --locked -p ipi-payment-relay
+cargo test --locked -p ipi-payment-relay --test vault_route -- --nocapture
+```
+
+The [route test](payment-relay/tests/vault_route.rs) runs both contracts
+without a node. It adds a second controller, checks rollback on a short
+route, pays through five shuffled slots and checks rejection after removal.
+It compares the five events with a [synthetic receipt](payment-relay/tests/fixtures/vault-route.json)
+that clients can replay. The simulation accepts fee grants without charging
+fees. Verify actual fee accounting on the target chain.
+
+## Verify the deployment artifacts
+
+[CI](.github/workflows/ci.yml) reproduces the optimized Wasm files with
+`cosmwasm/optimizer:0.16.1` and compares them byte for byte with the tracked
+artifacts. Use the tracked files for deployment. A local Cargo release build
+alone does not reproduce the optimizer step.
+
+| Contract source | Tracked Wasm | Size | SHA-256 |
+| --- | --- | ---: | --- |
+| [Card Vault](card-vault/src) | [ipi_card_vault.wasm](contracts/multicarding/ipi_card_vault.wasm) | 228947 B | `fcb5a4653163ca4e3613390bb93c009da1fc49541db21bb11fdea5f64bfec454` |
+| [Payment Relay](payment-relay/src) | [ipi_payment_relay.wasm](contracts/anonymization/ipi_payment_relay.wasm) | 236954 B | `3ce3c4124544daf100f483110be4c5c9093d4f035fe14259bd2e3ceaef761553` |
 
 ```sh
 (cd contracts/multicarding && sha256sum --check checksums.txt)
 (cd contracts/anonymization && sha256sum --check checksums.txt)
 ```
 
-Do not deploy an artifact if its checksum differs. The artifacts were built for
-CosmWasm 2.x. The target network must support `cosmwasm_2_0`, the native `aipi`
-denomination, protobuf `Any` messages, and the `feegrant` module.
+**Stop on any checksum mismatch.** Both contracts hard-code `aipi`. A change
+of denomination requires new artifacts. Instances without an administrator
+cannot be upgraded by migration. A new release needs new code and instances.
 
-## Building and testing
+### Operator checklist
 
-The project uses Rust `1.85.0`, as specified in `rust-toolchain.toml`. Both
-contracts are peer packages in a single workspace and can be checked
-independently:
+1. Use a synchronized node and a separate funded operator account. Never use
+   a validator consensus key. Verify the chain ID, native `aipi`, CosmWasm 2.x
+   with `cosmwasm_2_0`, protobuf `Any` and the `feegrant` module.
+2. Store each verified file once with `Everybody` instantiate permission.
+   Wait for confirmation and check execution code `0`. Record the transaction
+   hash, height, code ID and permission. Match the on-chain SHA-256 against
+   the corresponding `checksums.txt`.
+3. Instantiate without administrators and verify the code IDs and configs.
+   Check the vault's first member and restricted grant.
+4. Verify all five relay slots with a test payment. Check all five public
+   events, the exact recipient balance increase and zero balances on all
+   relays before and after the payment.
+5. Save the evidence in [deployments](deployments) and independently verify
+   the records before configuring the wallet for that chain.
 
-```sh
-cargo test --locked -p ipi-card-vault
-cargo test --locked -p ipi-payment-relay
-cargo clippy --locked -p ipi-card-vault --all-targets -- -D warnings
-cargo clippy --locked -p ipi-payment-relay --all-targets -- -D warnings
-```
+## Security and license
 
-CI also builds both `wasm32-unknown-unknown` targets, reproduces the optimized
-artifacts with `cosmwasm/optimizer:0.16.1`, and compares their bytes with the
-files in `contracts/`.
-
-The [vault route test](payment-relay/tests/vault_route.rs) runs both native
-contracts together. It invites and accepts a second controller, exercises
-rollback on a short route, pays through five slots in shuffled order and
-checks rejection after removal. It compares all five events with the
-[synthetic receipt](payment-relay/tests/fixtures/vault-route.json).
-Independent clients can replay this fixture without running a node.
-The simulation accepts feegrant messages without charging fees. Run
-`cargo test --locked --test vault_route -- --nocapture` to print the
-generated receipt for review when the contract or test framework changes.
-
-## IPI Card Vault — shared wallet for multiple cards
-
-Card Vault is a contract that holds funds and serves as the wallet's shared
-receiving address. Each attached card retains its own private key and controller
-address. The contract does not store card keys.
-
-The authorization model is full **one-of-N**, not threshold multisig:
-
-- the card that creates the vault becomes its first member but receives no
-  owner role or other special privileges;
-- each active card can independently transfer funds from the vault, invite
-  another card, cancel any pending invitation, and remove any active card,
-  including itself;
-- an invited card must accept the invitation with a transaction signed by its
-  own key;
-- the last active card cannot be removed;
-- an invitation belongs to the entire vault, not only to the card that created
-  it.
-
-Each active card receives a vault-funded fee grant restricted to
-`/cosmwasm.wasm.v1.MsgExecuteContract` messages. An invited, previously unused
-address receives `1 aipi` and the restricted fee grant needed to accept the
-invitation. Canceling an invitation or removing a card revokes the corresponding
-fee grant.
-
-At instantiation, the contract accepts only `aipi`; any funds sent at that time
-become the vault balance. Execute calls do not accept attached funds. A transfer
-amount must be positive and is always denominated in `aipi`.
-
-### Instantiation
-
-The code should have the `Everybody` instantiate permission, and every instance
-must be created without an administrator. The instantiate message is empty:
-
-```json
-{}
-```
-
-The transaction sender becomes the first active card. Omitting an administrator
-is intentional: it prevents the instance code from being replaced later through
-migration.
-
-### Execute messages
-
-```json
-{"invite_card":{"address":"ipi1..."}}
-{"accept_invitation":{}}
-{"cancel_invitation":{"address":"ipi1..."}}
-{"remove_card":{"address":"ipi1..."}}
-{"transfer":{"recipient":"ipi1...","amount":"123"}}
-```
-
-`amount` is an integer encoded as a string. Invitation, cancellation, removal,
-and transfer operations are subject to the membership controls described above.
-
-### Queries
-
-```json
-{"config":{}}
-{"member":{"address":"ipi1..."}}
-{"members":{"start_after":null,"limit":30}}
-{"invitation":{"address":"ipi1..."}}
-{"invitations":{"start_after":null,"limit":30}}
-```
-
-`config` returns the denomination and active card count. Single-item queries
-return a member or invitation if it exists. Lists are paginated by address; the
-default limit is 30 and the maximum is 100.
-
-## IPI Payment Relay — five-hop payment forwarding
-
-Payment Relay separates the Card Vault address from the address shown as the
-direct sender of the final bank transfer. For each vault, the wallet creates five
-separate, immutable instances of the same code with unique slots `0..4`. Each
-instance is associated with one Card Vault, stores no key, and retains no balance
-after a valid payment.
-
-A typical payment prepared by `ipi-wallet` is a single atomic transaction:
-
-1. Card Vault transfers the exact amount to an active card controller.
-2. The controller transfers it to the first of five relays.
-3. All five relays forward the full amount in a random order.
-4. The final relay sends the full amount to the recipient.
-
-The first relay requires exactly four further unique instances. Each must have
-the same `code_id`, have no administrator, belong to the same vault, and
-represent a different slot. If any stage fails, the entire transaction is rolled
-back.
-
-### Privacy limitation
-
-Payment Relay **does not provide cryptographic anonymity** and is not a mixer.
-The chain publicly reveals the vault, controller, amount, recipient, payment ID,
-and complete route. The mechanism only reduces the simple, direct association
-between the vault address and the sender shown in the recipient's basic
-interface. Anyone analyzing chain data can reconstruct the route.
-
-### Instantiation
-
-The artifact is stored on-chain only once, with the `Everybody` permission. For
-each vault, an active controller creates five instances without an administrator:
-
-```json
-{"vault":"ipi1...","slot":0}
-```
-
-Repeat the operation for slots `1`, `2`, `3`, and `4`. The contract rejects
-funds during instantiation, an out-of-range slot, and any attempt made by an
-address that is not an active member of the specified Card Vault.
-
-Configuration query:
-
-```json
-{"config":{}}
-```
-
-It should return the correct `vault`, a unique `slot`, `denom: "aipi"`, and
-`relay_count: 5`.
-
-### Payment forwarding
-
-```json
-{
-  "forward": {
-    "controller": "ipi1...",
-    "route": ["ipi1relay...", "ipi1relay...", "ipi1relay...", "ipi1relay..."],
-    "recipient": "ipi1...",
-    "payment_id": "0000000000000000000000000000000000000000000000000000000000000000"
-  }
-}
-```
-
-The first call must come from an active controller, include exactly the other
-four relays, and transfer exactly one positive `aipi` coin. `payment_id` must be
-a 64-character lowercase hexadecimal value. Subsequent calls may only come from
-matching relay instances. The balance of every instance should be zero after a
-valid payment.
-
-## Recorded deployment status
-
-IPI Card Vault has been verified on `ipi-testnet-1`:
-
-- `code_id`: `2`;
-- code storage transaction:
-  `3116E3BAC8EA64DCDCBE7FAB78B42E75C2DEED63F07A8BD2E71893174832438F`;
-- test contract:
-  `ipi1nc5tatafv6eyq7llkr2gv50ff9e22mnf70qgjlv737ktmt4eswrq5df8fy`;
-- instance administrator: none;
-- on-chain code SHA-256:
-  `fcb5a4653163ca4e3613390bb93c009da1fc49541db21bb11fdea5f64bfec454`.
-
-Payment Relay has no confirmed deployment on `ipi-testnet-1` recorded in this
-repository. The feature should remain disabled in the application until at
-least the following have been recorded and independently verified: the store
-transaction, on-chain SHA-256, `code_id`, `Everybody` permission, absence of an
-administrator, and a complete five-instance test.
-
-The identifiers above apply only to `ipi-testnet-1`. A `code_id`, transaction
-hash, or contract address is not portable between Testnet and Mainnet. A Mainnet
-deployment requires storing and verifying both artifacts again and configuring
-the wallet with identifiers obtained from Mainnet.
-
-## Minimum deployment verification
-
-Before making a contract available to the application, the operator should:
-
-1. use a synchronized node and a separate, funded operational account;
-2. verify the chain ID, `aipi` denomination, runtime capabilities, and local
-   SHA-256;
-3. store the exact Git-tracked Wasm artifact with the `Everybody` permission;
-4. wait for transaction confirmation and verify execution code `0`;
-5. retrieve the code information and compare the on-chain SHA-256 with
-   `checksums.txt`;
-6. create a test instance without an administrator and verify its configuration;
-7. for Card Vault, verify the first member and restricted fee grant;
-8. for Payment Relay, verify all five slots, the complete route, an exact
-   increase in the recipient's balance, and zero balances on all relays;
-9. provide the application only with `code_id` values verified for the correct
-   network.
-
-Do not use a validator consensus key or deploy a locally rebuilt, untracked
-artifact.
-
-## Key security implications
-
-- Losing one active card together with its credentials may result in the loss
-  of the entire shared balance. Adding a card creates another complete
-  authorization path.
-- Instances without an administrator cannot be upgraded through migration. A
-  new version requires new code and new instances.
-- The `aipi` denomination is hard-coded in the contracts. Changing the network
-  denomination requires a new artifact.
-- Payment Relay data is public and allows the payment to be traced completely.
-- The relay has no fund recovery function. `aipi` sent to its address through a
-  regular transfer instead of `forward` may remain there permanently.
-
-## License
-
-The source code and artifacts are licensed under the Apache License 2.0. See
-[`LICENSE`](LICENSE) for details.
+Read [SECURITY.md](SECURITY.md) before reporting an issue. Keep passwords,
+private keys, recovery credentials and private logs out of reports.
+The source and artifacts are licensed under [Apache 2.0](LICENSE).
