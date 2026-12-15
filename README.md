@@ -189,10 +189,25 @@ no node, real cards or deployed accounts. Check the target deployment separately
 
 ## Verify the deployment artifacts
 
-[CI](.github/workflows/ci.yml) reproduces the optimized Wasm files with
-`cosmwasm/optimizer:0.16.1` and compares them byte for byte with the tracked
-artifacts. Use the tracked files for deployment. A local Cargo release build
-alone does not reproduce the optimizer step.
+Use Python 3.11+, the pinned Rust toolchain and Docker with Linux AMD64 support
+to run the same checks as [CI](.github/workflows/ci.yml).
+
+```sh
+python3 -B -m unittest discover -s tests -p test_reproduce_wasm.py
+python3 -B tests/reproduce_wasm.py
+```
+
+The [verification script](tests/reproduce_wasm.py) stages each contract as a
+standalone package with the workspace release profile. Cargo prunes unused
+lock entries offline. Every remaining package, checksum and dependency must
+match the workspace lock. The script runs the digest-pinned
+`cosmwasm/optimizer:0.16.1` on both packages explicitly and compares fresh
+outputs byte for byte with the tracked files. Use the tracked files for deployment.
+
+The optimizer's workspace discovery only includes members under `contracts/`.
+The original releases also embed source paths relative to each package and
+Rust line numbers. Moving a declaration, even by editing a comment above it,
+can change the resulting Wasm.
 
 | Contract source | Tracked Wasm | Size | SHA-256 |
 | --- | --- | ---: | --- |

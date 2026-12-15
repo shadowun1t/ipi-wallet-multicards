@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restored byte-for-byte CI verification of both deployed Wasm files using
+  the workspace sources and lock with the original standalone build layout.
 - Added an offline Card Vault trial that executes the tracked Wasm in IPI
   blocks and checks fee grants, membership and payer balances, including
   failed acceptance and cancellation after grant exhaustion.
