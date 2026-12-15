@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added an offline Card Vault trial that executes the tracked Wasm in IPI
+  blocks and checks fee grants, membership and payer balances, including
+  failed acceptance and cancellation after grant exhaustion.
 - Added a combined native Card Vault and Payment Relay test and a repeatable
   five-event fixture for offline client checks.
 - Split Card Vault and Payment Relay into two peer contract directories in a
