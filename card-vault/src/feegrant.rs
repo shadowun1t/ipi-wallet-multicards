@@ -7,9 +7,9 @@ const ALLOWED_MSG_ALLOWANCE_TYPE_URL: &str = "/cosmos.feegrant.v1beta1.AllowedMs
 const GRANT_ALLOWANCE_TYPE_URL: &str = "/cosmos.feegrant.v1beta1.MsgGrantAllowance";
 const REVOKE_ALLOWANCE_TYPE_URL: &str = "/cosmos.feegrant.v1beta1.MsgRevokeAllowance";
 
-// Enough for one acceptance at the wallet's fixed fee plus one retry. Once a
-// card accepts, this bounded invitation grant is replaced atomically by the
-// same member allowance used by every active card.
+// Twice the wallet's fixed fee. Sponsored acceptance must leave a positive
+// balance so the contract can revoke this grant and issue the member grant.
+// Keep the line numbers below stable. They are embedded in the released Wasm.
 const INVITATION_ALLOWANCE_AIPI: &str = "2400000000000000";
 
 #[derive(Clone, PartialEq, Message)]

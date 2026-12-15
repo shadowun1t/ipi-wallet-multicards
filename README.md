@@ -67,6 +67,14 @@ is capped at `2400000000000000 aipi`. Acceptance replaces it with a member
 allowance without a spending cap. Cancellation leaves the initial `1 aipi`
 with the invitee.
 
+A sponsored acceptance must leave a positive allowance after the fee.
+If only the exact fee remains, a funded controller can pay for acceptance
+itself. The chain deletes an exhausted grant during fee deduction, before
+the vault can revoke and replace it. Spending the final fee on a sponsored
+retry charges the vault but leaves the invitation pending without a grant.
+If the grant is already missing, both acceptance and cancellation fail
+after charging fees. Wallet checks the invitee's grant before either action.
+
 ### Check membership
 
 | Smart query | Response |
@@ -161,12 +169,45 @@ It compares the five events with a [synthetic receipt](payment-relay/tests/fixtu
 that clients can replay. The simulation accepts fee grants without charging
 fees. Verify actual fee accounting on the target chain.
 
+### Offline Card Vault fee accounting
+
+With the matching `ipi-tokenomy` checkout beside this repository, run
+`bash tests/verify-vault.sh`. The [test](tests/vault_feegrant_test.go)
+uses the sibling chain's Go module with read-only dependencies. It requires a
+C compiler, the cached Go 1.26.11 toolchain and the chain module cache. Set
+`IPI_GO` to an installed Go executable if needed.
+
+The runner checks the tracked Card Vault Wasm checksum and executes signed
+blocks in a temporary in-memory IPI application. Three ephemeral accounts
+exercise invitation, cancellation, acceptance, payment and removal. The
+test checks exact vault, controller and fee collector balances, the spending
+limit on the invitation, rejection of sponsored bank sends and the loss of
+both sponsorship and spending authority after removal. It also checks
+the exact allowance query response used by Wallet and compares a sponsored
+retry with controller-paid acceptance when only one fee remains. It uses
+no node, real cards or deployed accounts. Check the target deployment separately.
+
 ## Verify the deployment artifacts
 
-[CI](.github/workflows/ci.yml) reproduces the optimized Wasm files with
-`cosmwasm/optimizer:0.16.1` and compares them byte for byte with the tracked
-artifacts. Use the tracked files for deployment. A local Cargo release build
-alone does not reproduce the optimizer step.
+Use Python 3.11+, the pinned Rust toolchain and Docker with Linux AMD64 support
+to run the same checks as [CI](.github/workflows/ci.yml).
+
+```sh
+python3 -B -m unittest discover -s tests -p test_reproduce_wasm.py
+python3 -B tests/reproduce_wasm.py
+```
+
+The [verification script](tests/reproduce_wasm.py) stages each contract as a
+standalone package with the workspace release profile. Cargo prunes unused
+lock entries offline. Every remaining package, checksum and dependency must
+match the workspace lock. The script runs the digest-pinned
+`cosmwasm/optimizer:0.16.1` on both packages explicitly and compares fresh
+outputs byte for byte with the tracked files. Use the tracked files for deployment.
+
+The optimizer's workspace discovery only includes members under `contracts/`.
+The original releases also embed source paths relative to each package and
+Rust line numbers. Moving a declaration, even by editing a comment above it,
+can change the resulting Wasm.
 
 | Contract source | Tracked Wasm | Size | SHA-256 |
 | --- | --- | ---: | --- |

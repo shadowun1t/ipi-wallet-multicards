@@ -24,15 +24,7 @@ jobs:
       - name: Verify tracked Payment Relay Wasm checksum
         working-directory: contracts/anonymization
         run: sha256sum --check checksums.txt
-      - name: Reproduce optimized contract Wasm files
-        run: |
-          docker run --rm --entrypoint sh -v "$PWD":/code \
-            --mount type=volume,source=ipi_contracts_cache,target=/target \
-            --mount type=volume,source=ipi_cosmwasm_registry_cache,target=/usr/local/cargo/registry \
-            --mount type=volume,source=ipi_optimizer_rustup,target=/usr/local/rustup \
-            cosmwasm/optimizer:0.16.1 -c \
-            'rustup toolchain install 1.85.0-x86_64-unknown-linux-musl --profile minimal --target wasm32-unknown-unknown && rustup default 1.85.0-x86_64-unknown-linux-musl && cd /code && /usr/local/bin/optimize.sh .'
-      - name: Compare reproduced Card Vault Wasm
-        run: cmp artifacts/ipi_card_vault.wasm contracts/multicarding/ipi_card_vault.wasm
-      - name: Compare reproduced Payment Relay Wasm
-        run: cmp artifacts/ipi_payment_relay.wasm contracts/anonymization/ipi_payment_relay.wasm
+      - name: Test release checks
+        run: python3 -m unittest discover -s tests -p test_reproduce_wasm.py
+      - name: Reproduce and compare both optimized contracts
+        run: python3 tests/reproduce_wasm.py
