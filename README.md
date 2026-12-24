@@ -19,9 +19,13 @@ files and deployment records. The contracts run on-chain. The separate
 `ipi-wallet` desktop app prepares transactions signed with the card. Card
 firmware and issuance are maintained separately.
 
-## What is available on IPI Testnet?
+## Historical IPI Testnet deployment
 
-| Contract | Record for `ipi-testnet-1` | Wallet configuration |
+The `ipi-testnet-1` network has been retired. The records below preserve
+the deployment history and wallet settings for that chain. Verify a fresh
+deployment before configuring another network.
+
+| Contract | Record for `ipi-testnet-1` | Historical wallet configuration |
 | --- | --- | --- |
 | Card Vault | [Verified deployment](deployments/ipi-testnet-1.json) with `Everybody` instantiate permission and an admin-free test instance | `IPI_CARD_VAULT_CODE_ID=2` |
 | Payment Relay | [Deployment template](deployments/ipi-testnet-1-payment-relay.template.json) with no confirmed store transaction or code ID | Leave `IPI_PAYMENT_RELAY_CODE_ID` unset until the full route is verified |
@@ -141,6 +145,11 @@ the transfers in the transaction.
 > can remain there permanently.
 
 ## Build and test locally
+
+OpenSpec describes [Card Vault](openspec/specs/card-vault/spec.md) and
+[Payment Relay](openspec/specs/payment-relay/spec.md). With the OpenSpec CLI
+installed, run `openspec validate --all --strict --no-interactive` from the
+repository root to check the specifications.
 
 Use Rust `1.85.0` as pinned in [rust-toolchain.toml](rust-toolchain.toml).
 From the repository root, install the toolchain and run the workspace checks.

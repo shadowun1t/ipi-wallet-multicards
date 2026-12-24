@@ -1,0 +1,14 @@
+schema: spec-driven
+
+context: |
+  This Rust workspace contains the Card Vault and Payment Relay CosmWasm contracts.
+  Keep documentation and specifications in English. See README.md and SECURITY.md.
+  Preserve the aipi denomination, public payment events, and release evidence.
+  The ipi-testnet-1 deployment records are historical and chain-specific.
+rules:
+  specs:
+    - Describe authorization, funds, failure cases and observable state changes.
+  tasks:
+    - Include relevant offline tests and strict OpenSpec validation.
+    - Distinguish contract simulation, fee accounting and deployment evidence.
+    - Check reproducibility of released Wasm when changing contract sources or build inputs.
