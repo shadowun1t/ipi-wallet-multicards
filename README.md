@@ -19,6 +19,15 @@ files and deployment records. The contracts run on-chain. The separate
 `ipi-wallet` desktop app prepares transactions signed with the card. Card
 firmware and issuance are maintained separately.
 
+## Shared NFT custody in the lab
+
+[Card Vault V2](vault-v2/README.md) is a standalone candidate for a stable
+shared owner of IPI, IPI Digital purchases and optional physical NFTs.
+It has its own build and [specification](openspec/specs/card-vault-v2/spec.md).
+Controllers pay their own fees. There is no V2 deployment in these records.
+Keep NFTs away from V1 because V1 has no NFT release operation. The rest
+of this page describes the original Card Vault and Payment Relay.
+
 ## Historical IPI Testnet deployment
 
 The `ipi-testnet-1` network has been retired. The records below preserve
