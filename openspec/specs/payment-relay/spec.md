@@ -28,3 +28,21 @@ Each hop SHALL accept exactly one positive `aipi` coin and a 64-character lowerc
 
 - **WHEN** a controller withdraws from the vault and starts an incomplete route in the same transaction
 - **THEN** both the vault transfer and forwarding roll back
+
+### Requirement: Verify public receipt evidence across applications
+
+For the fixture in `payment-relay/tests/fixtures/vault-route.json`, Wallet
+and Pokédex SHALL use the local `station-relays` rules to reconstruct a
+single linked route from the reviewed vault to the observed final hop.
+Wallet SHALL additionally match the reviewed amount, recipient, payment
+identifier and ordered relay slots. The Finance profile keeps Relay disabled.
+
+#### Scenario: Events arrive in a different order
+
+- **WHEN** all five links and slots agree with the review but the transaction index changes their event order
+- **THEN** both clients reconstruct the same ordered route from plain or Base64 attributes
+
+#### Scenario: The final transfer looks valid but an interior link is missing
+
+- **WHEN** the receipt omits a hop or repeats a relay in a cycle
+- **THEN** neither client accepts the route as verified

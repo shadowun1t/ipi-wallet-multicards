@@ -28,6 +28,44 @@ Controllers pay their own fees. There is no V2 deployment in these records.
 Keep NFTs away from V1 because V1 has no NFT release operation. The rest
 of this page describes the original Card Vault and Payment Relay.
 
+## Wallet application rules
+
+The local `ipi-rom` host compiles [the Rust modules in this repository](rom/mod.rs)
+into the desktop runtime. Running `cargo test --workspace` here exercises the
+V1 contracts. Use the [separate V2 build](vault-v2/README.md#build-and-check)
+for the candidate and the integration command below for the client rules.
+
+[Roster actions](rom/roster.rs)
+evaluate membership, invitations and removals, including the replay of
+verified lab records. [Plans](rom/plan.rs) check balances, gas, price,
+listing identity, expiry and import batches. [Inventory](rom/inventory.rs)
+selects verified ownership and history. [Submission](rom/submission.rs)
+checks the signing snapshot and controls acknowledgement after timeout.
+The [V1 controller checks](rom/controllers.rs) cover legacy grants and fees
+without enabling the retired deployment. These actions run in memory.
+
+## Local wallet recovery
+
+The [vault-links ROM Resource](rom/mod.rs) stores the local link, pending
+transaction hash, timeout and optional invitee. Wallet's
+`electron/shared-store.ts` imports the old JSON on first access to each
+deployment and card. Close Wallet before
+backing up the entire `shared-wallets/` directory, including `links.sqlite`. Legacy
+JSON remains a historical snapshot. Do not mix older clients with this database.
+
+From this repository in a prepared IPI source workspace, run the following
+checks. The integration command builds the host using Rust 1.99. It checks
+one-aipi fee boundaries, listing changes, interrupted receipt archives and
+the public five-hop receipt against both desktop clients.
+
+```sh
+npm --prefix ../ipi-ecosystem-integration run verify:rom
+(cd ../ipi-wallet && npx --no-install vitest run electron/shared-store-rom.test.ts electron/shared-wallet.test.ts electron/vault-feegrant.test.ts)
+```
+
+These checks use simulated node replies. The link database cannot grant
+membership or authorize payment. The deployed contracts retain authority.
+
 ## Historical IPI Testnet deployment
 
 The `ipi-testnet-1` network has been retired. The records below preserve
@@ -45,6 +83,10 @@ Deploying on another network, including Mainnet, requires storing and
 verifying both artifacts again.
 
 ## IPI Card Vault — shared wallet for multiple cards
+
+The following V1 and Relay examples describe the contract interfaces.
+The R1 Finance Wallet disables both paths. Finance code ID 2 identifies
+the digital collection. It cannot be used as a vault.
 
 Use the **vault address** to receive shared funds. Each card keeps its own
 private key and signs as a separate controller address. The contract stores
@@ -123,7 +165,7 @@ check each instance's code ID and absence of an administrator on-chain.
 
 ### Forward a payment
 
-The wallet submits two execute messages in **one transaction**.
+The legacy payment flow submits two execute messages in **one transaction**.
 
 1. An active controller calls the vault's `transfer` with its own address as
    recipient and the exact payment amount.
@@ -155,7 +197,8 @@ the transfers in the transaction.
 
 ## Build and test locally
 
-OpenSpec describes [Card Vault](openspec/specs/card-vault/spec.md) and
+OpenSpec covers [Card Vault V1](openspec/specs/card-vault/spec.md),
+[Card Vault V2](openspec/specs/card-vault-v2/spec.md) and
 [Payment Relay](openspec/specs/payment-relay/spec.md). With the OpenSpec CLI
 installed, run `openspec validate --all --strict --no-interactive` from the
 repository root to check the specifications.

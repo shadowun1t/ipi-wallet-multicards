@@ -18,7 +18,25 @@ The script pins the optimizer image and uses Rust 1.86.0, a standalone Cargo wor
 CARGO_NET_OFFLINE=true IPI_VAULT_CARGO_CACHE=ipi_nft_optimizer_017_registry bash vault-v2/check.sh
 ```
 
-The [native Rust tests](tests/vault.rs) use collection doubles with fixture checksums. They inspect outbound calls and rejection behavior. To test the three real Wasm files on a local application, see the [shared vault integration procedure](../../ipi-ecosystem-integration/tests/nft-wallet/README.md#shared-card-vault-v2). That separate test uses software accounts and simulated chip proofs. Neither test qualifies a physical card or a live deployment.
+The [native Rust tests](tests/vault.rs) use collection doubles with fixture
+checksums. They inspect outbound calls and rejection behavior. The
+[V2 specification](../openspec/specs/card-vault-v2/spec.md) separates
+contract authority from the Wallet's local records.
+
+### Compare Wallet with the candidate
+
+From the Multicards root in the prepared workspace, run
+`npm --prefix ../ipi-ecosystem-integration run verify:rom`. The Vault
+test compares Wallet's pinned digest with [candidate.sha256](candidate.sha256)
+and decodes the deposit and purchase messages. After the build above, the
+same test also checks the Wasm bytes and generated execute schema.
+
+The desktop lab can replay signed group actions against the embedded
+contract and compare its final membership with [ROM replay](../rom/roster.rs).
+For the separate in-memory chain trial with all three Wasm files, follow
+`../ipi-ecosystem-integration/tests/nft-wallet/README.md` from the
+Multicards root. That trial uses software accounts and simulated chip
+proofs. Physical qualification and live deployment require separate evidence.
 
 ## Create and verify
 

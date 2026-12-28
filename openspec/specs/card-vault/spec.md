@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Share an on-chain balance among equal controllers. Tests in `card-vault/src/contract.rs` and `card-vault/src/feegrant.rs` cover authority and fee messages. The offline chain test in `tests/vault_feegrant_test.go` checks fee deduction and grant exhaustion.
+Describe the original Card Vault V1 contract. Tests in `card-vault/src/contract.rs` and `card-vault/src/feegrant.rs` cover authority and fee messages. The offline chain test in `tests/vault_feegrant_test.go` checks fee deduction and grant exhaustion. [Card Vault V2](../card-vault-v2/spec.md) has separate controller and fee rules.
 
 ## Requirements
 
@@ -33,3 +33,16 @@ The vault SHALL grant fees only for `MsgExecuteContract` without restricting the
 - **WHEN** fee deduction deletes the invitation grant before the vault can revoke it
 - **THEN** acceptance fails and the invitation remains pending without sponsorship
 - **AND** the fee remains charged
+
+### Requirement: Legacy sponsorship review
+
+The local `vault-controllers` fee action SHALL distinguish an invitation
+grant from a member grant. Sponsored acceptance SHALL require an active
+capped grant strictly larger than the fee and a vault balance covering it.
+These checks SHALL leave V1 unavailable in the Finance Wallet profile.
+
+#### Scenario: An invitation allowance equals the expected fee
+
+- **WHEN** a caller reviews acceptance with a grant that would be exhausted by the charge
+- **THEN** the local review refuses to use the vault as fee payer
+- **AND** an ordinary sponsored action may still use the same allowance when the balance covers the fee

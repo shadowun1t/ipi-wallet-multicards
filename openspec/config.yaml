@@ -1,14 +1,19 @@
 schema: spec-driven
 
 context: |
-  This Rust workspace contains the Card Vault and Payment Relay CosmWasm contracts.
+  The root Cargo workspace contains Card Vault V1 and Payment Relay.
+  vault-v2/ is a standalone candidate with its own lockfile and checksum.
+  The integration host compiles rom/ for the desktop and offline lab.
+  Only vault-links persists in the Wallet profile. Contracts enforce spending authority.
   Keep documentation and specifications in English. See README.md and SECURITY.md.
   Preserve the aipi denomination, public payment events, and release evidence.
   The ipi-testnet-1 deployment records are historical and chain-specific.
 rules:
   specs:
     - Describe authorization, funds, failure cases and observable state changes.
+    - Keep V1 fee grants and invitation semantics separate from controller-funded V2 operations.
   tasks:
     - Include relevant offline tests and strict OpenSpec validation.
     - Distinguish contract simulation, fee accounting and deployment evidence.
     - Check reproducibility of released Wasm when changing contract sources or build inputs.
+    - For client changes check the ROM suite and identify which generated artifacts were available.

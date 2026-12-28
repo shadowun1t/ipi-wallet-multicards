@@ -102,3 +102,46 @@ Creation and each successful state-changing action SHALL record a public entry w
 - **WHEN** a previously purchased token is transferred out and later returned without a purchase
 - **THEN** the last purchase record still describes the original buy
 - **AND** no new purchase is attributed to the inbound transfer
+
+### Requirement: Local link and pending submission
+
+The local ROM Resource SHALL preserve one routing link per deployment and controller and prevent replacing an outstanding submission with a different transaction. The Wallet SHALL import valid legacy links and require the exact pending hash to clear a submission. Local data grants no membership or spending authority.
+
+#### Scenario: A stale receipt arrives
+
+- **WHEN** a caller attempts to clear a pending operation with a different hash
+- **THEN** ROM refuses the update and the original submission remains available after restart
+
+#### Scenario: A controller tries to switch wallets during recovery
+
+- **WHEN** a pending transaction already names a vault
+- **THEN** the link cannot change to another address while that transaction is outstanding
+- **AND** resolving it with a stale revision leaves the current record intact
+
+### Requirement: Local Vault application rules
+
+The ROM host SHALL supply the same membership rules to Wallet and the
+offline lab. Only vault links and pending submission references MAY persist
+in the Wallet ROM store. Legacy controller fee decisions SHALL stay separate
+from the V2 controller-paid fee policy.
+
+#### Scenario: A card that issued invitations is removed
+
+- **WHEN** the verified journal removes an active controller
+- **THEN** roster replay revokes its outstanding invitations
+
+#### Scenario: The receipt remains missing at the timeout height
+
+- **WHEN** the last observed height equals the transaction timeout
+- **THEN** the submission action refuses acknowledgement until a later block
+
+#### Scenario: A deposit spends the last available aipi
+
+- **WHEN** the controller has exactly the deposit plus the quoted fee
+- **THEN** the plan places the membership assertion before the bank transfer for the exact deposit
+- **AND** a balance one aipi below the required total prevents the review
+
+#### Scenario: A sale changes between review and execution
+
+- **WHEN** the listing ID or price differs from the reviewed offer or the expiry height is reached
+- **THEN** the local planner refuses to prepare a purchase against the changed terms
